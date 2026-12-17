@@ -339,21 +339,25 @@ function ViewportController({
   const prevFitNonce = useRef(fitNonce);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => {
+    const id = window.setTimeout(() => {
       void fitView({ padding: 0.24, duration: 260 });
-    });
-    return () => cancelAnimationFrame(id);
+    }, 60);
+    return () => window.clearTimeout(id);
   }, [fitView, triggerKey]);
 
   useEffect(() => {
     if (prevFitNonce.current !== fitNonce) {
       prevFitNonce.current = fitNonce;
-      void fitView({
-        nodes: focusNodeId ? [{ id: focusNodeId }] : undefined,
-        padding: focusNodeId ? 0.85 : 0.24,
-        duration: 320,
-      });
+      const id = window.setTimeout(() => {
+        void fitView({
+          nodes: focusNodeId ? [{ id: focusNodeId }] : undefined,
+          padding: focusNodeId ? 0.85 : 0.24,
+          duration: 320,
+        });
+      }, 40);
+      return () => window.clearTimeout(id);
     }
+    return undefined;
   }, [fitView, fitNonce, focusNodeId]);
 
   return null;
@@ -633,7 +637,7 @@ export function ImpactMap({
         <div
           className={`${
             selectedGraphNode ? 'lg:col-span-8' : 'lg:col-span-12'
-          } ${heightClass} rounded-xl border border-[#234D3C] bg-gradient-to-br from-[#091B14] via-[#0F291F] to-[#133226] shadow-[0_14px_34px_-12px_rgba(9,27,20,0.55)] overflow-hidden relative`}
+          } min-w-0 ${heightClass} rounded-xl border border-[#234D3C] bg-gradient-to-br from-[#091B14] via-[#0F291F] to-[#133226] shadow-[0_14px_34px_-12px_rgba(9,27,20,0.55)] overflow-hidden relative`}
           data-testid="impact-map-canvas"
         >
           {/* Quiet Architectural Legend (Bottom-Left) */}

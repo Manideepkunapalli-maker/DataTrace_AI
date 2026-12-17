@@ -141,7 +141,7 @@ export function DashboardPage({
 
       {/* Confidence Trend + NovaCart Coverage */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <Card className="lg:col-span-7 p-6">
+        <Card className="lg:col-span-7 min-w-0 p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-display text-lg font-semibold text-[#11241C]">
@@ -153,8 +153,8 @@ export function DashboardPage({
             </div>
             <Badge tone="memory">Memory-Backed</Badge>
           </div>
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-56 w-full min-w-0">
+            <ResponsiveContainer width="100%" height={224} minWidth={0} debounce={80}>
               <AreaChart data={stats.confidence_trend}>
                 <defs>
                   <linearGradient id="confGrad" x1="0" y1="0" x2="0" y2="1">
