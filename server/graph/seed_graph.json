@@ -1,0 +1,341 @@
+{
+  "company": "NovaCart",
+  "nodes": [
+    {
+      "id": "customers_db",
+      "label": "customers_db",
+      "type": "database",
+      "owner_team": "Core Identity & Data Platform",
+      "criticality": "critical",
+      "description": "Primary PostgreSQL store for customer accounts, profile attributes, and loyalty tiers.",
+      "key_fields": ["customer_id", "email", "loyalty_tier", "created_at", "country_code"],
+      "position": { "x": 60, "y": 140 }
+    },
+    {
+      "id": "orders_db",
+      "label": "orders_db",
+      "type": "database",
+      "owner_team": "Checkout & Fulfillment",
+      "criticality": "critical",
+      "description": "Transactional PostgreSQL database storing order headers, line items, discounts, and order_status.",
+      "key_fields": ["order_id", "customer_id", "order_total", "amount", "order_status", "discount_pct", "created_at"],
+      "position": { "x": 60, "y": 440 }
+    },
+    {
+      "id": "customer-api",
+      "label": "customer-api",
+      "type": "api",
+      "owner_team": "Core Identity",
+      "criticality": "critical",
+      "description": "REST/JSON service exposing customer profiles, addresses, and loyalty status.",
+      "key_fields": ["customer_id", "email", "address", "loyalty_tier"],
+      "position": { "x": 340, "y": 80 }
+    },
+    {
+      "id": "orders-api",
+      "label": "orders-api",
+      "type": "api",
+      "owner_team": "Checkout & Fulfillment",
+      "criticality": "critical",
+      "description": "Public & internal orders REST API serving order summaries, order_total, and amount fields.",
+      "key_fields": ["order_id", "customer_id", "order_total", "amount", "currency"],
+      "position": { "x": 340, "y": 360 }
+    },
+    {
+      "id": "payments-api",
+      "label": "payments-api",
+      "type": "api",
+      "owner_team": "Payments & Risk",
+      "criticality": "critical",
+      "description": "Payment gateway facade emitting charge, refund status enums, and monetary amount payloads.",
+      "key_fields": ["payment_id", "order_id", "customer_id", "amount", "payment_status"],
+      "position": { "x": 340, "y": 540 }
+    },
+    {
+      "id": "kafka-orders-stream",
+      "label": "kafka-orders-stream",
+      "type": "pipeline",
+      "owner_team": "Streaming Platform",
+      "criticality": "high",
+      "description": "Real-time Kafka topic streaming order created, updated, and payment settlement events.",
+      "key_fields": ["order_id", "customer_id", "order_total", "amount", "order_status", "event_timestamp"],
+      "position": { "x": 640, "y": 420 }
+    },
+    {
+      "id": "nightly-etl",
+      "label": "nightly-etl",
+      "type": "pipeline",
+      "owner_team": "Data Engineering",
+      "criticality": "high",
+      "description": "Airflow + dbt batch pipeline extracting customer and order snapshots into analytics_warehouse.",
+      "key_fields": ["customer_id", "order_id", "loyalty_tier", "order_total", "created_at"],
+      "position": { "x": 640, "y": 210 }
+    },
+    {
+      "id": "order-service",
+      "label": "order-service",
+      "type": "service",
+      "owner_team": "Checkout & Fulfillment",
+      "criticality": "critical",
+      "description": "Core order lifecycle orchestrator validating carts, transitions, and fulfillment state.",
+      "key_fields": ["order_id", "customer_id", "order_total", "order_status"],
+      "position": { "x": 640, "y": 580 }
+    },
+    {
+      "id": "billing-service",
+      "label": "billing-service",
+      "type": "service",
+      "owner_team": "Revenue & Invoicing",
+      "criticality": "critical",
+      "description": "Generates invoices, tax calculations, and ledger postings using strict numeric arithmetic.",
+      "key_fields": ["customer_id", "order_id", "order_total", "amount", "discount_pct"],
+      "position": { "x": 960, "y": 330 }
+    },
+    {
+      "id": "crm-sync-job",
+      "label": "crm-sync-job",
+      "type": "service",
+      "owner_team": "Growth & Lifecycle",
+      "criticality": "medium",
+      "description": "Hourly worker syncing customer_id, email, and loyalty traits to external CRM.",
+      "key_fields": ["customer_id", "email", "address", "loyalty_tier"],
+      "position": { "x": 960, "y": 40 }
+    },
+    {
+      "id": "recommendation-service",
+      "label": "recommendation-service",
+      "type": "service",
+      "owner_team": "Personalization ML",
+      "criticality": "medium",
+      "description": "Real-time product ranking engine joining customer_id features with order stream events.",
+      "key_fields": ["customer_id", "order_id", "loyalty_tier"],
+      "position": { "x": 960, "y": 170 }
+    },
+    {
+      "id": "fraud-detector",
+      "label": "fraud-detector",
+      "type": "service",
+      "owner_team": "Payments & Risk",
+      "criticality": "critical",
+      "description": "Low-latency risk scoring service inspecting customer_id velocity, payment status, and order amount.",
+      "key_fields": ["customer_id", "order_id", "amount", "payment_status"],
+      "position": { "x": 960, "y": 500 }
+    },
+    {
+      "id": "notification-service",
+      "label": "notification-service",
+      "type": "service",
+      "owner_team": "Customer Comms",
+      "criticality": "medium",
+      "description": "Transactional email and push dispatcher reading customer email and order status events.",
+      "key_fields": ["customer_id", "email", "order_id", "order_status"],
+      "position": { "x": 960, "y": 640 }
+    },
+    {
+      "id": "analytics_warehouse",
+      "label": "analytics_warehouse",
+      "type": "database",
+      "owner_team": "Data Engineering",
+      "criticality": "high",
+      "description": "Snowflake/BigQuery analytical warehouse powering executive revenue and retention metrics.",
+      "key_fields": ["customer_id", "order_id", "order_total", "amount", "created_at"],
+      "position": { "x": 1240, "y": 210 }
+    },
+    {
+      "id": "reporting-dashboard",
+      "label": "reporting-dashboard",
+      "type": "service",
+      "owner_team": "Business Intelligence",
+      "criticality": "high",
+      "description": "Finance & executive revenue dashboard aggregating order_total and payment amounts.",
+      "key_fields": ["order_total", "amount", "created_at", "loyalty_tier"],
+      "position": { "x": 1240, "y": 390 }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "customers_db",
+      "target": "customer-api",
+      "relation": "reads_from",
+      "fields_used": ["customer_id", "email", "loyalty_tier", "address"],
+      "description": "customer-api queries customers_db primary tables"
+    },
+    {
+      "id": "e2",
+      "source": "customers_db",
+      "target": "nightly-etl",
+      "relation": "consumes",
+      "fields_used": ["customer_id", "email", "loyalty_tier", "created_at"],
+      "description": "nightly-etl extracts daily customer dimension snapshot"
+    },
+    {
+      "id": "e3",
+      "source": "customer-api",
+      "target": "crm-sync-job",
+      "relation": "calls",
+      "fields_used": ["customer_id", "email", "address", "loyalty_tier"],
+      "description": "crm-sync-job polls customer-api for updated profiles"
+    },
+    {
+      "id": "e4",
+      "source": "customer-api",
+      "target": "recommendation-service",
+      "relation": "calls",
+      "fields_used": ["customer_id", "loyalty_tier"],
+      "description": "recommendation-service fetches customer cohort traits"
+    },
+    {
+      "id": "e5",
+      "source": "customer-api",
+      "target": "billing-service",
+      "relation": "calls",
+      "fields_used": ["customer_id", "email", "country_code"],
+      "description": "billing-service resolves customer_id and tax jurisdiction"
+    },
+    {
+      "id": "e6",
+      "source": "customer-api",
+      "target": "fraud-detector",
+      "relation": "calls",
+      "fields_used": ["customer_id", "created_at"],
+      "description": "fraud-detector checks customer_id account age and history"
+    },
+    {
+      "id": "e7",
+      "source": "customer-api",
+      "target": "notification-service",
+      "relation": "calls",
+      "fields_used": ["customer_id", "email"],
+      "description": "notification-service resolves recipient email by customer_id"
+    },
+    {
+      "id": "e8",
+      "source": "orders_db",
+      "target": "orders-api",
+      "relation": "reads_from",
+      "fields_used": ["order_id", "customer_id", "order_total", "amount", "order_status", "discount_pct"],
+      "description": "orders-api serves order records from orders_db"
+    },
+    {
+      "id": "e9",
+      "source": "orders_db",
+      "target": "order-service",
+      "relation": "writes_to",
+      "fields_used": ["order_id", "customer_id", "order_total", "order_status"],
+      "description": "order-service reads and writes order state transitions"
+    },
+    {
+      "id": "e10",
+      "source": "orders_db",
+      "target": "kafka-orders-stream",
+      "relation": "consumes",
+      "fields_used": ["order_id", "customer_id", "order_total", "amount", "order_status", "created_at"],
+      "description": "CDC connector publishes orders_db mutations to Kafka"
+    },
+    {
+      "id": "e11",
+      "source": "orders_db",
+      "target": "nightly-etl",
+      "relation": "consumes",
+      "fields_used": ["order_id", "customer_id", "order_total", "created_at"],
+      "description": "nightly-etl snapshots orders_db fact tables"
+    },
+    {
+      "id": "e12",
+      "source": "orders-api",
+      "target": "billing-service",
+      "relation": "calls",
+      "fields_used": ["order_id", "customer_id", "order_total", "amount", "discount_pct"],
+      "description": "billing-service pulls order totals to generate invoices"
+    },
+    {
+      "id": "e13",
+      "source": "orders-api",
+      "target": "reporting-dashboard",
+      "relation": "calls",
+      "fields_used": ["order_id", "order_total", "amount"],
+      "description": "reporting-dashboard aggregates intraday order revenue from orders-api"
+    },
+    {
+      "id": "e14",
+      "source": "orders-api",
+      "target": "payments-api",
+      "relation": "calls",
+      "fields_used": ["order_id", "customer_id", "amount"],
+      "description": "orders-api initiates payment authorization via payments-api"
+    },
+    {
+      "id": "e15",
+      "source": "payments-api",
+      "target": "billing-service",
+      "relation": "calls",
+      "fields_used": ["payment_id", "order_id", "amount", "payment_status"],
+      "description": "billing-service reconciles settled payments"
+    },
+    {
+      "id": "e16",
+      "source": "payments-api",
+      "target": "fraud-detector",
+      "relation": "calls",
+      "fields_used": ["payment_id", "customer_id", "amount", "payment_status"],
+      "description": "fraud-detector evaluates payment payloads before capture"
+    },
+    {
+      "id": "e17",
+      "source": "payments-api",
+      "target": "reporting-dashboard",
+      "relation": "calls",
+      "fields_used": ["amount", "payment_status"],
+      "description": "reporting-dashboard tracks gross payment volume"
+    },
+    {
+      "id": "e18",
+      "source": "kafka-orders-stream",
+      "target": "recommendation-service",
+      "relation": "consumes",
+      "fields_used": ["customer_id", "order_id"],
+      "description": "recommendation-service updates session affinity on purchase events"
+    },
+    {
+      "id": "e19",
+      "source": "kafka-orders-stream",
+      "target": "fraud-detector",
+      "relation": "consumes",
+      "fields_used": ["customer_id", "order_id", "amount"],
+      "description": "fraud-detector consumes real-time order velocity events"
+    },
+    {
+      "id": "e20",
+      "source": "kafka-orders-stream",
+      "target": "notification-service",
+      "relation": "consumes",
+      "fields_used": ["customer_id", "order_id", "order_status"],
+      "description": "notification-service triggers order confirmation emails"
+    },
+    {
+      "id": "e21",
+      "source": "kafka-orders-stream",
+      "target": "order-service",
+      "relation": "consumes",
+      "fields_used": ["order_id", "order_status"],
+      "description": "order-service processes async fulfillment status updates"
+    },
+    {
+      "id": "e22",
+      "source": "nightly-etl",
+      "target": "analytics_warehouse",
+      "relation": "writes_to",
+      "fields_used": ["customer_id", "order_id", "loyalty_tier", "order_total", "created_at"],
+      "description": "nightly-etl loads transformed tables into analytics_warehouse"
+    },
+    {
+      "id": "e23",
+      "source": "analytics_warehouse",
+      "target": "reporting-dashboard",
+      "relation": "reads_from",
+      "fields_used": ["order_total", "amount", "created_at", "loyalty_tier"],
+      "description": "reporting-dashboard queries daily revenue & cohort rollups"
+    }
+  ]
+}

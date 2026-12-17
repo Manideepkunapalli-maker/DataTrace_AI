@@ -1,0 +1,6 @@
+{
+  "name": "DataTrace AI",
+  "description": "The Agent That Remembers the Hidden Consequences of Data Changes — schema & API impact analysis powered by Hindsight memory and Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

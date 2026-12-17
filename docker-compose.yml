@@ -1,0 +1,29 @@
+services:
+  datatrace:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MEMORY_BACKEND: ${MEMORY_BACKEND:-local}
+      HINDSIGHT_BASE_URL: ${HINDSIGHT_BASE_URL:-http://hindsight:8888}
+      HINDSIGHT_API_KEY: ${HINDSIGHT_API_KEY:-}
+      HINDSIGHT_BANK_ID: ${HINDSIGHT_BANK_ID:-novacart-datatrace}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SQLITE_DB_PATH: /app/data/datatrace.db
+    volumes:
+      - datatrace_data:/app/data
+
+  # Optional local Hindsight server (enable with: docker compose --profile hindsight up)
+  hindsight:
+    profiles: ["hindsight"]
+    image: ghcr.io/vectorize-io/hindsight:latest
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      HINDSIGHT_API_LLM_API_KEY: ${GEMINI_API_KEY:-}
+
+volumes:
+  datatrace_data:
